@@ -66,6 +66,16 @@ function writeEntry(outputDir: string): void {
   if (!readFileSync(target).equals(buf)) {
     throw new Error("Invalid image: entry.png in the output differs from dog.png.");
   }
+  // Re-read the copied file and confirm its dimensions still match the
+  // validated source dimensions, so a truncated or corrupted copy is
+  // caught even if the byte comparison above were ever weakened.
+  const copiedSize = pngSize(readFileSync(target));
+  if (copiedSize.width !== size.width || copiedSize.height !== size.height) {
+    throw new Error(
+      `Invalid image: entry.png dimensions ${copiedSize.width}x${copiedSize.height} ` +
+        `do not match the validated ${size.width}x${size.height}.`,
+    );
+  }
   console.log(
     `Wrote entry image (${size.width}x${size.height}, ${statSync(source).size} bytes) to ${target}`,
   );
